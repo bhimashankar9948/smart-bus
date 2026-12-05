@@ -16,6 +16,8 @@ services:
       - DATABASE_URL=file:/app/data/prod.db
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN=7d
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - backend-data:/app/data
     healthcheck:

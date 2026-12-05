@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  passwordHash  String
+  role          String         @default("STUDENT")
+  assignedBusId String?
+  createdAt     DateTime       @default(now())
+  reviews       Review[]
+  incidents     Incident[]
+  commutes      SavedCommute[]
+  tickets       Ticket[]
+}
+
+model Route {
+  id      String         @id @default(cuid())
+  code    String         @unique
+  name    String
+  color   String         @default("#2563eb")
+  active  Boolean        @default(true)
+  stops   Stop[]
+  buses   Bus[]
+  commutes SavedCommute[]
+}
+
+model Stop {
+  id      String @id @default(cuid())
+  routeId String
+  route   Route  @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  name    String
+  lat     Float
+  lng     Float
+  seq     Int
+
+  @@index([routeId, seq])
+}
+
+model Bus {
+  id               String     @id @default(cuid())
+  plate            String     @unique
+  routeId          String
+  route            Route      @relation(fields: [routeId], references: [id])
+  hasAC            Boolean    @default(false)
+  seatCapacity     Int        @default(40)
+  standingCapacity Int        @default(30)
+  baseSpeedKmh     Float      @default(24)
+  occupancyBias    Int        @default(0)
+  active           Boolean    @default(true)
+  reviews          Review[]
+  incidents        Incident[]
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  busId       String
+  bus         Bus      @relation(fields: [busId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  cleanliness Int
+  seats       Int
+  fansAc      Int
+  windows     Int
+  lighting    Int
+  comment     String   @default("")
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+
+  @@index([busId, status])
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  busId       String
+  bus         Bus      @relation(fields: [busId], references: [id], onDelete: Cascade)
+  reporterId  String
+  reporter    User     @relation(fields: [reporterId], references: [id])
+  type        String
+  description String   @default("")
+  tier        String   @default("UNVERIFIED")
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([busId, type, createdAt])
+}
+
+model SavedCommute {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String
+  routeId      String
+  route        Route    @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  fromStopId   String
+  toStopId     String
+  departTime   String
+  alarmEnabled Boolean  @default(false)
+  alarmLeadMin Int      @default(10)
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String
+  action     String
+  entity     String
+  entityId   String?
+  detail     String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Ticket {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  subject   String
+  message   String
+  status    String    @default("OPEN")
+  reply     String    @default("")
+  repliedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status, createdAt])
+}

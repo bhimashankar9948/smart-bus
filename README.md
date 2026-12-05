@@ -55,8 +55,7 @@ smart-bus/
     ├── prisma/
     │   └── schema.prisma     # Persistent SQLite database schema
     ├── tests/
-    │   ├── phase11-integration.test.ts # 49-assertion security & regression test suite
-    │   └── phase12-production.test.ts  # 49-assertion production readiness test suite
+    │   └── core-logic.test.ts  # 55-assertion dependency-free logic suite
     └── src/
         ├── server.ts         # Server bootstrap, CORS, health probes, OpenAPI route
         ├── docs/
@@ -104,35 +103,44 @@ docker compose ps
 
 ---
 
-## 🧪 Automated Testing & Build Verification
-
-Run the full automated verification suite:
+## 🧪 Testing & Build Verification
 
 ```bash
-# 1. Run Phase 11 Security & Regression Suite (49/49 passing)
-npx tsx server/tests/phase11-integration.test.ts
+# Core logic tests (55 assertions: crowd, seats, privacy, recommendation, prediction, reviews, incidents, simulator)
+npm --prefix server test
 
-# 2. Run Phase 12 Production Readiness Suite (49/49 passing)
-npx tsx server/tests/phase12-production.test.ts
-
-# 3. Run Phase 13 Release Smoke Test Suite
-npx tsx server/tests/phase13-smoketest.ts
-
-# 4. Compile Backend TypeScript
+# Compile backend / build frontend
 npm --prefix server run build
-
-# 5. Compile Frontend Production Bundle
 npm --prefix client run build
 ```
 
+> **Status:** the core-logic suite passes. The Express/Prisma/Socket.io layer and the React client were written without
+> package installs available, so they have **not yet been compiled or run**. After `npm run install:all`, run the two
+> build commands above first and fix any type errors they report.
+
 ---
 
-## 👥 Seeded Demonstration Accounts (Password: `Transit@123`)
+## 👥 Accounts
 
-| Role | Email | Persona & Access |
-| :--- | :--- | :--- |
-| **`STUDENT`** | `student@jntuk.edu.in` | JNTU Kakinada student commuter (commute radar, recommendations, reviews, alarms). |
-| **`DRIVER`** | `driver@aprtc-demo.in` | AP transit bus driver (live crowd and seat overrides on assigned bus `AP-05-TX-1011`). |
-| **`CONDUCTOR`** | `conductor@aprtc-demo.in` | AP transit bus conductor (seat availability and delay reports). |
-| **`TRANSIT_AUTHORITY`** | `authority@aptransit.gov.in` | Kakinada Transit Operations Officer (incident triage, review moderation, fleet monitor). |
-| **`ADMIN`** | `admin@aptransit.gov.in` | System Administrator (full fleet/route CRUD, stop reordering, audit trail). |
+| Who | How they sign in |
+| :--- | :--- |
+| **Everyone (students)** | Create a student account on the Log in tab, or try the demo: `student@jntuk.edu.in` / `Transit@123`. |
+| **Owner (admin)** | Only one admin exists: the email and password you put in `server/.env` as `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8+ characters, letters and numbers). It unlocks the Command Center. |
+
+Public sign-up can only ever create students. On start, the old public demo staff accounts are disabled and any other admin rights are removed, so only the owner has control.
+
+## 📬 Questions, complaints and management (owner)
+
+Log in with your owner email and password, then open **Command center**. You will see, in one page:
+- **Inbox:** questions and complaints students send from the **Help and complaints** tab. Reply, close or reopen them.
+- **Open incidents:** breakdowns and safety reports on buses. Confirm or resolve them.
+- **Review moderation queue:** approve or reject student bus ratings.
+- **Fleet monitor, routes and stops, bus management, audit log.**
+
+## 🗺️ Routes
+
+R1 and R2 (Bhanugudi ⇄ JNTUK), R3 (Kakinada Port ➔ JNTUK), R4 (Kakinada ➔ **Aditya University**), R5 (Bhanugudi ➔ **Pragati Engineering College** via Aditya), R6 (Aditya ➔ Kakinada), R7 (Pragati ➔ JNTUK). Surampalem stop coordinates are approximate: edit `server/src/data/seed-data.ts` to adjust.
+
+## 🎨 Look and feel
+
+Light and dark mode (toggle in the header, remembered per browser) and a photo header and page background (`client/public/bg.jpg`). Replace that file to change the picture.

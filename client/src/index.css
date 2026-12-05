@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #e2e8f0;
+  /* The photo, softened with a light wash so cards stay readable */
+  background-image: linear-gradient(rgba(241, 245, 249, 0.82), rgba(241, 245, 249, 0.9)), url('/bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition: background-color 0.3s, color 0.3s;
+}
+:where(.dark) body {
+  background-color: #0b1220;
+  background-image: linear-gradient(rgba(8, 13, 26, 0.84), rgba(8, 13, 26, 0.92)), url('/bg.jpg');
+  color: #e2e8f0;
+}
+
+/* ---------- Hero: the photo at full strength with a dark overlay for the text ---------- */
+.hero {
+  background-image: linear-gradient(90deg, rgba(8, 15, 32, 0.78) 0%, rgba(8, 15, 32, 0.45) 55%, rgba(8, 15, 32, 0.1) 100%), url('/bg.jpg');
+  background-size: cover;
+  background-position: center 22%;
+}
+.dark .hero {
+  background-image: linear-gradient(90deg, rgba(3, 7, 18, 0.85) 0%, rgba(3, 7, 18, 0.55) 55%, rgba(3, 7, 18, 0.25) 100%), url('/bg.jpg');
+}
+.hero-text { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+
+/* ---------- Motion ---------- */
+.fade-in { animation: fadeIn 0.35s ease both; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.pulse-dot { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .pulse-dot { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Dark mode: remap the light utility colours used by the components ---------- */
+:where(.dark) * { border-color: #26344f; }
+.dark .bg-white { background-color: #111b2e; }
+.dark .bg-slate-50 { background-color: #0b1220; }
+.dark .bg-slate-100, .dark .hover\:bg-slate-100:hover { background-color: #1a2640; }
+.dark .bg-slate-200 { background-color: #24324f; }
+.dark .text-slate-900 { color: #f1f5f9; }
+.dark .text-slate-700 { color: #cbd5e1; }
+.dark .text-slate-600 { color: #b6c2d4; }
+.dark .text-slate-500 { color: #94a3b8; }
+.dark .border-slate-200, .dark .border-slate-300 { border-color: #2c3b58; }
+.dark input, .dark select, .dark textarea { background-color: #0e1829; color: #e2e8f0; border-color: #2c3b58; }
+.dark .bg-emerald-50 { background-color: #0f2a22; }
+.dark .text-emerald-900 { color: #a7f3d0; }
+.dark .text-emerald-700 { color: #6ee7b7; }
+.dark .bg-amber-50 { background-color: #33260d; }
+.dark .bg-amber-100 { background-color: #3b2a0a; }
+.dark .text-amber-900 { color: #fde68a; }
+.dark .bg-red-50 { background-color: #33141a; }
+.dark .bg-red-100 { background-color: #3d171d; }
+.dark .text-red-800 { color: #fecaca; }
+.dark .text-red-700 { color: #fca5a5; }
+.dark .bg-sky-100 { background-color: #0c2a3d; }
+.dark .text-sky-800 { color: #bae6fd; }
+.dark .text-blue-700 { color: #93c5fd; }
+.dark .ring-offset-white { --tw-ring-offset-color: #111b2e; }
+
+/* Map: darken the street tiles in dark mode */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
+.leaflet-container { font: inherit; }

@@ -27,3 +27,9 @@ Thumbs.db
 *.sqlite
 *.sqlite-journal
 prisma/*.db
+
+server/data/
+server/prisma/*.db-journal
+
+server/prisma/*.db
+server/prisma/*.db-journal
